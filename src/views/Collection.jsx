@@ -476,23 +476,13 @@ export default function Collection({ categorySlug }) {
         )}
 
         {/* Minimalist Filter & Sort Bar */}
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '1rem',
-          padding: '1rem 0',
-          borderTop: '1px solid #e5e5e5',
-          borderBottom: '1px solid #e5e5e5',
-          marginBottom: '2.5rem'
-        }}>
+        <div className="collection-filter-bar">
           {/* Left Filters */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+          <div className="collection-filter-group">
             
             {/* Team Filter */}
             {availableTeams.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              <div className="collection-filter-item">
                 <span>Team:</span>
                 <select
                   value={filterTeam}
@@ -519,7 +509,7 @@ export default function Collection({ categorySlug }) {
 
             {/* Year Filter */}
             {availableYears.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              <div className="collection-filter-item">
                 <span>Year:</span>
                 <select
                   value={filterYear}
@@ -545,7 +535,7 @@ export default function Collection({ categorySlug }) {
             )}
 
             {/* Kit Type Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div className="collection-filter-item">
               <span>Kit:</span>
               <select
                 value={filterKitType}
@@ -570,7 +560,7 @@ export default function Collection({ categorySlug }) {
             </div>
 
             {/* Quality / Version Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div className="collection-filter-item">
               <span>Version:</span>
               <select
                 value={filterVersion}
@@ -595,7 +585,7 @@ export default function Collection({ categorySlug }) {
             </div>
 
             {/* Availability */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div className="collection-filter-item">
               <span>Stock:</span>
               <select
                 value={filterAvailability}
@@ -614,7 +604,7 @@ export default function Collection({ categorySlug }) {
             </div>
 
             {/* Price Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div className="collection-filter-item">
               <span>Price:</span>
               <select
                 value={filterPrice}
@@ -635,7 +625,7 @@ export default function Collection({ categorySlug }) {
 
             {/* Player Filter if multiple */}
             {availablePlayers.length > 1 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              <div className="collection-filter-item">
                 <span>Player:</span>
                 <select
                   value={filterPlayer}
@@ -658,7 +648,7 @@ export default function Collection({ categorySlug }) {
           </div>
 
           {/* Right: Item Count & Sort */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem', width: 'auto' }}>
             <span style={{ fontSize: '0.75rem', color: '#666', letterSpacing: '0.08em' }}>
               {filteredProducts.length} {filteredProducts.length === 1 ? 'kit' : 'kits'}
             </span>

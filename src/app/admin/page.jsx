@@ -110,6 +110,34 @@ const COLOR_PRESETS = [
   'Crimson'
 ];
 
+export const OFFICIAL_COURIERS = ['India Post', 'EMS Speed Post', 'DTDC', 'Blue Dart'];
+
+export function formatCourierTrackingUrl(courierName, awb) {
+  const cleanAwb = (awb || '').trim();
+  const c = (courierName || '').toLowerCase().trim();
+
+  if (c.includes('blue dart') || c.includes('bluedart')) {
+    return cleanAwb 
+      ? `https://www.bluedart.com/web/guest/trackdartresult?trackFor=0&trackNo=${encodeURIComponent(cleanAwb)}`
+      : 'https://www.bluedart.com/tracking';
+  }
+  if (c.includes('speed post') || c.includes('ems')) {
+    return 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx';
+  }
+  if (c.includes('india post') || c.includes('indiapost') || c === 'post') {
+    return 'https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx';
+  }
+  if (c.includes('dtdc')) {
+    return 'https://www.dtdc.com/in/';
+  }
+  if (c.includes('delhivery')) {
+    return cleanAwb 
+      ? `https://www.delhivery.com/track/package/${encodeURIComponent(cleanAwb)}`
+      : 'https://www.delhivery.com/';
+  }
+  return '';
+}
+
 export default function AdminPage() {
   const [mounted, setMounted] = useState(false);
   const [authenticating, setAuthenticating] = useState(true);
@@ -124,7 +152,7 @@ export default function AdminPage() {
   const [trackingForms, setTrackingForms] = useState({});
   const [shippingInProgress, setShippingInProgress] = useState({});
   const [activeFulfillOrderId, setActiveFulfillOrderId] = useState(null);
-  const [savedCouriers, setSavedCouriers] = useState(['Blue Dart', 'Delhivery', 'DTDC', 'Speed Post']);
+  const [savedCouriers, setSavedCouriers] = useState(OFFICIAL_COURIERS);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('ALL');
@@ -620,7 +648,14 @@ export default function AdminPage() {
     if (!courierName || !courierName.trim()) return;
     const clean = courierName.trim();
     setSavedCouriers(prev => {
-      const updated = [clean, ...prev.filter(c => c.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+      const merged = [clean, ...prev.filter(c => c.toLowerCase() !== clean.toLowerCase())];
+      // Ensure all 4 official couriers always remain available in the list
+      OFFICIAL_COURIERS.forEach(oc => {
+        if (!merged.some(m => m.toLowerCase() === oc.toLowerCase())) {
+          merged.push(oc);
+        }
+      });
+      const updated = merged.slice(0, 8);
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem('matchday_saved_couriers', JSON.stringify(updated));
@@ -637,12 +672,17 @@ export default function AdminPage() {
     const existingAwb = order.tracking_id || order.shipping_address?.tracking_id || '';
     const existingUrl = order.tracking_url || order.shipping_address?.tracking_url || '';
 
+    // Auto-detect default provider based on shipping method chosen by customer at checkout
+    const methodStr = (order.shipping_address?.shipping_method || '').toLowerCase();
+    const defaultCourier = existingCourier || (methodStr.includes('speed') ? 'EMS Speed Post' : 'India Post');
+    const defaultUrl = existingUrl || formatCourierTrackingUrl(defaultCourier, existingAwb);
+
     setTrackingForms(prev => ({
       ...prev,
       [order.id]: {
-        courierName: prev[order.id]?.courierName !== undefined ? prev[order.id].courierName : (existingCourier || savedCouriers[0] || ''),
+        courierName: prev[order.id]?.courierName !== undefined ? prev[order.id].courierName : defaultCourier,
         trackingId: prev[order.id]?.trackingId !== undefined ? prev[order.id].trackingId : existingAwb,
-        trackingUrl: prev[order.id]?.trackingUrl !== undefined ? prev[order.id].trackingUrl : existingUrl
+        trackingUrl: prev[order.id]?.trackingUrl !== undefined ? prev[order.id].trackingUrl : defaultUrl
       }
     }));
   };
@@ -3458,17 +3498,22 @@ export default function AdminPage() {
                                   </label>
                                   <input
                                     type="text"
-                                    placeholder="Type courier name (e.g. DTDC, Delhivery, Speed Post)"
+                                    placeholder="e.g. India Post, EMS Speed Post, DTDC, Blue Dart"
                                     value={currentCourier}
                                     onChange={(e) => {
                                       const val = e.target.value;
-                                      setTrackingForms(prev => ({
-                                        ...prev,
-                                        [order.id]: {
-                                          ...(prev[order.id] || {}),
-                                          courierName: val
-                                        }
-                                      }));
+                                      setTrackingForms(prev => {
+                                        const currentAwb = prev[order.id]?.trackingId !== undefined ? prev[order.id].trackingId : existingAwb;
+                                        const autoUrl = formatCourierTrackingUrl(val, currentAwb);
+                                        return {
+                                          ...prev,
+                                          [order.id]: {
+                                            ...(prev[order.id] || {}),
+                                            courierName: val,
+                                            ...(autoUrl ? { trackingUrl: autoUrl } : {})
+                                          }
+                                        };
+                                      });
                                     }}
                                     style={{
                                       width: '100%',
@@ -3484,32 +3529,38 @@ export default function AdminPage() {
                                     }}
                                   />
 
-                                  {/* Quick Select Previous Courier Partners */}
+                                  {/* Quick Select Provider */}
                                   {savedCouriers.length > 0 && (
                                     <div style={{ marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-                                      <span style={{ fontSize: '0.65rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700 }}>Select previous:</span>
+                                      <span style={{ fontSize: '0.65rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700 }}>Providers:</span>
                                       {savedCouriers.map((c) => (
                                         <button
                                           key={c}
                                           type="button"
                                           onClick={() => {
-                                            setTrackingForms(prev => ({
-                                              ...prev,
-                                              [order.id]: {
-                                                ...(prev[order.id] || {}),
-                                                courierName: c
-                                              }
-                                            }));
+                                            setTrackingForms(prev => {
+                                              const currentAwb = prev[order.id]?.trackingId !== undefined ? prev[order.id].trackingId : existingAwb;
+                                              const autoUrl = formatCourierTrackingUrl(c, currentAwb);
+                                              return {
+                                                ...prev,
+                                                [order.id]: {
+                                                  ...(prev[order.id] || {}),
+                                                  courierName: c,
+                                                  trackingUrl: autoUrl || prev[order.id]?.trackingUrl || ''
+                                                }
+                                              };
+                                            });
                                           }}
                                           style={{
                                             fontSize: '0.6875rem',
-                                            padding: '2px 7px',
+                                            padding: '3px 8px',
                                             backgroundColor: currentCourier.toLowerCase() === c.toLowerCase() ? '#22c55e' : '#27272a',
                                             color: currentCourier.toLowerCase() === c.toLowerCase() ? '#09090b' : '#d4d4d8',
                                             border: '1px solid #3f3f46',
                                             borderRadius: '4px',
                                             fontWeight: 700,
-                                            cursor: 'pointer'
+                                            cursor: 'pointer',
+                                            transition: 'all 0.12s ease'
                                           }}
                                         >
                                           {c}
@@ -3526,17 +3577,24 @@ export default function AdminPage() {
                                   </label>
                                   <input
                                     type="text"
-                                    placeholder="e.g. BD-883719201 or 123456789"
+                                    placeholder="e.g. EB123456789IN or 123456789"
                                     value={currentAwb}
                                     onChange={(e) => {
                                       const val = e.target.value;
-                                      setTrackingForms(prev => ({
-                                        ...prev,
-                                        [order.id]: {
-                                          ...(prev[order.id] || {}),
-                                          trackingId: val
-                                        }
-                                      }));
+                                      setTrackingForms(prev => {
+                                        const activeCourier = prev[order.id]?.courierName !== undefined 
+                                          ? prev[order.id].courierName 
+                                          : (existingCourier || savedCouriers[0] || '');
+                                        const autoUrl = formatCourierTrackingUrl(activeCourier, val);
+                                        return {
+                                          ...prev,
+                                          [order.id]: {
+                                            ...(prev[order.id] || {}),
+                                            trackingId: val,
+                                            trackingUrl: autoUrl || prev[order.id]?.trackingUrl || ''
+                                          }
+                                        };
+                                      });
                                     }}
                                     style={{
                                       width: '100%',
@@ -3554,14 +3612,26 @@ export default function AdminPage() {
                                   />
                                 </div>
 
-                                {/* Tracking Link / URL */}
+                                {/* Tracking Link / URL (Auto-Formatted) */}
                                 <div>
-                                  <label style={{ display: 'block', fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', color: '#a1a1aa', marginBottom: '0.35rem' }}>
-                                    Tracking Link / URL
-                                  </label>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                                    <label style={{ fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase', color: '#a1a1aa' }}>
+                                      Tracking Link / URL (Auto-Formatted)
+                                    </label>
+                                    {currentUrl && (
+                                      <a
+                                        href={currentUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{ fontSize: '0.65rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 700 }}
+                                      >
+                                        Test Link ↗
+                                      </a>
+                                    )}
+                                  </div>
                                   <input
                                     type="url"
-                                    placeholder="https://track.courier.com/..."
+                                    placeholder="Automatically formatted based on provider & AWB"
                                     value={currentUrl}
                                     onChange={(e) => {
                                       const val = e.target.value;

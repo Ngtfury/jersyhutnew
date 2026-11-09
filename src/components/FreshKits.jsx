@@ -24,7 +24,8 @@ export default function FreshKits() {
 
   const scroll = (direction) => {
     if (scrollRef.current) {
-      const scrollAmount = direction === 'left' ? -340 : 340;
+      const distance = Math.min(scrollRef.current.clientWidth * 0.75, 340);
+      const scrollAmount = direction === 'left' ? -distance : distance;
       scrollRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
     }
   };
@@ -65,9 +66,9 @@ export default function FreshKits() {
           </div>
         </div>
 
-        <div className="freshkits-carousel" ref={scrollRef}>
+        <div className="freshkits-carousel horizontal-scroll-container" ref={scrollRef}>
           {freshKits.map((product) => (
-            <div key={product.id} className="carousel-item">
+            <div key={product.id} className="carousel-item horizontal-scroll-item">
               <ProductCard product={product} />
             </div>
           ))}

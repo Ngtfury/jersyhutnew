@@ -106,26 +106,28 @@ export default function SizeChartModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'center' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid #000' }}>
-              <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>SIZE</th>
-              <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>CHEST</th>
-              <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>LENGTH</th>
-              <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>SHOULDER</th>
-            </tr>
-          </thead>
-          <tbody>
-            {currentData.map((row) => (
-              <tr key={row.size} style={{ borderBottom: '1px solid #e0e0e0' }}>
-                <td style={{ padding: '0.65rem', fontWeight: 700 }}>{row.size}</td>
-                <td style={{ padding: '0.65rem' }}>{row.chest}</td>
-                <td style={{ padding: '0.65rem' }}>{row.length}</td>
-                <td style={{ padding: '0.65rem' }}>{row.shoulder}</td>
+        <div style={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <table style={{ width: '100%', minWidth: '280px', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'center' }}>
+            <thead>
+              <tr style={{ borderBottom: '2px solid #000' }}>
+                <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>SIZE</th>
+                <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>CHEST</th>
+                <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>LENGTH</th>
+                <th style={{ padding: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}>SHOULDER</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {currentData.map((row) => (
+                <tr key={row.size} style={{ borderBottom: '1px solid #e0e0e0' }}>
+                  <td style={{ padding: '0.65rem', fontWeight: 700 }}>{row.size}</td>
+                  <td style={{ padding: '0.65rem' }}>{row.chest}</td>
+                  <td style={{ padding: '0.65rem' }}>{row.length}</td>
+                  <td style={{ padding: '0.65rem' }}>{row.shoulder}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
           <button

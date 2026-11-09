@@ -80,7 +80,7 @@ export default function ProductCard({ product }) {
 
       <div className="product-info">
         {metaItems.length > 0 && (
-          <span style={{ fontSize: '0.6875rem', color: '#71717a', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 600, display: 'block', marginBottom: '0.25rem' }}>
+          <span className="product-meta">
             {metaItems.join(' • ')}
           </span>
         )}

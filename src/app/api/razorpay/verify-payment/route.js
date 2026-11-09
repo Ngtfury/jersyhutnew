@@ -24,53 +24,37 @@ export async function POST(request) {
       razorpay_payment_id,
       razorpay_signature,
       orderNumber,
-      items,
-      is_simulated
+      items
     } = body;
 
-    const key_id = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
-    const isTestMode = key_id.startsWith('rzp_test_');
-
-    // Handle 1-click test simulation in test mode
-    if (is_simulated) {
-      if (!isTestMode) {
-        return NextResponse.json(
-          { error: 'Simulated payment is only permitted when Razorpay is in Test Mode.' },
-          { status: 403 }
-        );
-      }
-    } else {
-      // Normal transaction verification requires all parameters
-      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-        return NextResponse.json(
-          { error: 'Missing required Razorpay transaction parameters' },
-          { status: 400 }
-        );
-      }
-
-      const key_secret = process.env.RAZORPAY_KEY_SECRET;
-
-      // Verify cryptographic signature
-      const signaturePayload = `${razorpay_order_id}|${razorpay_payment_id}`;
-      const expectedSignature = crypto
-        .createHmac('sha256', key_secret)
-        .update(signaturePayload)
-        .digest('hex');
-
-      const isSignatureValid = expectedSignature === razorpay_signature;
-
-      if (!isSignatureValid) {
-        console.error('Razorpay signature mismatch!');
-        return NextResponse.json(
-          { error: 'Payment signature verification failed. Untrusted transaction.' },
-          { status: 400 }
-        );
-      }
+    // Normal transaction verification requires all parameters
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return NextResponse.json(
+        { error: 'Missing required Razorpay transaction parameters' },
+        { status: 400 }
+      );
     }
 
-    const actualPaymentId = is_simulated
-      ? (razorpay_payment_id || `pay_sim_${Date.now()}`)
-      : razorpay_payment_id;
+    const key_secret = process.env.RAZORPAY_KEY_SECRET;
+
+    // Verify cryptographic signature
+    const signaturePayload = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const expectedSignature = crypto
+      .createHmac('sha256', key_secret)
+      .update(signaturePayload)
+      .digest('hex');
+
+    const isSignatureValid = expectedSignature === razorpay_signature;
+
+    if (!isSignatureValid) {
+      console.error('Razorpay signature mismatch!');
+      return NextResponse.json(
+        { error: 'Payment signature verification failed. Untrusted transaction.' },
+        { status: 400 }
+      );
+    }
+
+    const actualPaymentId = razorpay_payment_id;
 
     let confirmedOrder = null;
     const dbClient = getSupabaseClient();
@@ -136,7 +120,7 @@ export async function POST(request) {
             subtotal: Number(body.subtotal || body.totalAmount || 0),
             shipping_fee: Number(body.shippingFee || 0),
             total_amount: Number(body.totalAmount || 0),
-            payment_method: is_simulated ? 'RAZORPAY_TEST_SIMULATED' : 'RAZORPAY',
+            payment_method: 'RAZORPAY',
             payment_status: 'paid',
             status: 'confirmed',
             razorpay_order_id: razorpay_order_id,
@@ -163,17 +147,13 @@ export async function POST(request) {
         console.error('⚠️ Supabase order record processing notice:', dbErr?.message || dbErr);
       }
 
-      // Decrement stock for purchased items (SKIPPED for simulated test orders to preserve inventory!)
-      if (!is_simulated) {
-        try {
-          if (items && Array.isArray(items) && items.length > 0) {
-            await decrementProductStock(items);
-          }
-        } catch (stockErr) {
-          console.warn('⚠️ Product stock decrement notice:', stockErr?.message || stockErr);
+      // Decrement stock for purchased items
+      try {
+        if (items && Array.isArray(items) && items.length > 0) {
+          await decrementProductStock(items);
         }
-      } else {
-        console.log('⚡ Simulated test payment: Stock deduction skipped to preserve inventory.');
+      } catch (stockErr) {
+        console.warn('⚠️ Product stock decrement notice:', stockErr?.message || stockErr);
       }
     }
 

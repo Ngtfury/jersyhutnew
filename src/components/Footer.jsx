@@ -54,7 +54,7 @@ export default function Footer() {
                 <a href="#track" onClick={(e) => { e.preventDefault(); alert("Order tracking: Please enter your Order ID received via WhatsApp / SMS."); }} className="footer-link">Track Order</a>
               </li>
               <li>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); alert("Contact us: support@matchday.in | WhatsApp: +91 98765 43210"); }} className="footer-link">Contact Us</a>
+                <a href="#contact" onClick={(e) => { e.preventDefault(); alert("Contact us: matchdayjerseysindia@gmail.com | WhatsApp: +91 90727 48730"); }} className="footer-link">Contact Us</a>
               </li>
               <li>
                 <a href="#faq" onClick={(e) => { e.preventDefault(); alert("FAQs: Delivery takes 3-5 business days across India. 7-day returns guaranteed."); }} className="footer-link">FAQs</a>

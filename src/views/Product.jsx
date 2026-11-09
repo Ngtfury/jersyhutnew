@@ -188,7 +188,17 @@ export default function Product({ productId }) {
     <main style={{ backgroundColor: '#ffffff', minHeight: '90vh', padding: '2.5rem 0 6rem' }}>
       <div className="container">
         {/* Breadcrumb */}
-        <div style={{ fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#888', marginBottom: '2rem' }}>
+        <div style={{
+          fontSize: '0.72rem',
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          color: '#888',
+          marginBottom: '2rem',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          maxWidth: '100%'
+        }}>
           <Link href="/" style={{ color: '#000' }}>HOME</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
           <Link
@@ -202,12 +212,7 @@ export default function Product({ productId }) {
         </div>
 
         {/* Product Detail Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 'clamp(2rem, 5vw, 4.5rem)',
-          alignItems: 'start'
-        }}>
+        <div className="product-detail-grid">
           {/* LEFT: Image Gallery */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* Main Stage Image */}
@@ -459,15 +464,9 @@ export default function Product({ productId }) {
 
             {/* Quantity Selector & CTAs */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', marginTop: '0.5rem' }}>
-              <div style={{ display: 'flex', gap: '1rem' }}>
+              <div className="product-cart-cta-row">
                 {/* Quantity */}
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  border: '1px solid #000',
-                  height: '48px',
-                  width: '120px'
-                }}>
+                <div className="product-qty-box">
                   <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
                     style={{ flex: 1, height: '100%', fontSize: '1rem', cursor: 'pointer' }}
@@ -507,19 +506,83 @@ export default function Product({ productId }) {
                 BUY IT NOW
                 <ArrowRight size={14} />
               </button>
+
+              {/* VIP Restock WhatsApp Community Card */}
+              <div style={{
+                marginTop: '0.75rem',
+                padding: '0.875rem 1rem',
+                backgroundColor: '#09090b',
+                backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(37, 211, 102, 0.12) 0%, transparent 60%)',
+                border: '1px solid #27272a',
+                borderRadius: '8px',
+                color: '#ffffff',
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <span style={{
+                      display: 'inline-block',
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '50%',
+                      backgroundColor: '#22c55e',
+                      boxShadow: '0 0 8px #22c55e'
+                    }} />
+                    <span style={{
+                      fontSize: '0.6875rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: '#4ade80'
+                    }}>
+                      RESTOCK ALERTS & DROPS
+                    </span>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.004 2C6.478 2 2 6.478 2 12.004C2 13.784 2.473 15.457 3.3 16.91L2 22L7.227 20.732C8.636 21.522 10.264 22 12.004 22C17.53 22 22.008 17.53 22.008 12.004C22.008 6.478 17.53 2 12.004 2Z" fill="#25D366" />
+                    <path d="M17.498 14.385C17.26 13.987 16.623 13.788 15.667 13.31C14.711 12.832 14.113 12.593 13.954 12.912C13.794 13.23 13.316 13.788 13.157 13.987C12.998 14.186 12.838 14.226 12.201 13.908C11.564 13.589 9.518 12.28 8.083 10.999C6.967 10.003 6.216 8.775 5.977 8.377C5.738 7.979 5.952 7.763 6.191 7.525C6.406 7.31 6.669 6.967 6.908 6.688C7.147 6.409 7.227 6.21 7.386 5.892C7.546 5.573 7.466 5.294 7.347 5.055C7.227 4.816 6.271 2.466 5.873 1.51C5.487 0.582 5.093 0.706 4.798 0.706C4.52 0.706 4.197 0.706 3.878 0.706C3.559 0.706 3.041 0.826 2.603 1.304C2.165 1.782 0.93 2.937 0.93 5.287C0.93 7.637 2.643 9.907 2.882 10.226C3.121 10.545 6.228 15.347 11.028 17.417C14.869 19.074 15.65 18.736 16.486 18.656C17.323 18.576 19.066 17.62 19.424 16.624C19.783 15.628 19.783 14.783 19.664 14.604C19.544 14.425 19.345 14.345 19.026 14.186L17.498 14.385Z" transform="translate(2 2) scale(0.833)" fill="#ffffff" />
+                  </svg>
+                </div>
+                <p style={{
+                  margin: '0 0 0.65rem',
+                  fontSize: '0.78125rem',
+                  color: '#d4d4d8',
+                  lineHeight: 1.45
+                }}>
+                  Looking for size restocks or rare edition kits? Join our official VIP community for live restock notifications & secret drops.
+                </p>
+                <a
+                  href="https://chat.whatsapp.com/LYk0GyD5fzT3lTT6mCnno2?s=cl&p=a&iam=2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.45rem',
+                    width: '100%',
+                    padding: '0.625rem 1rem',
+                    backgroundColor: '#25D366',
+                    color: '#09090b',
+                    borderRadius: '6px',
+                    fontSize: '0.75rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                    textDecoration: 'none',
+                    boxShadow: '0 2px 10px rgba(37, 211, 102, 0.25)',
+                    transition: 'all 0.15s ease',
+                    boxSizing: 'border-box'
+                  }}
+                >
+                  <span>Join WhatsApp Group For Restocks</span>
+                  <ArrowRight size={13} />
+                </a>
+              </div>
             </div>
 
             {/* Guarantees Strip */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '0.5rem',
-              padding: '1rem 0',
-              borderTop: '1px solid #e5e5e5',
-              borderBottom: '1px solid #e5e5e5',
-              marginTop: '0.5rem',
-              textAlign: 'center'
-            }}>
+            <div className="product-guarantees-strip">
               <div>
                 <Truck size={18} style={{ margin: '0 auto 0.3rem', color: '#000' }} />
                 <span style={{ display: 'block', fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Fast Delivery</span>
@@ -572,15 +635,7 @@ export default function Product({ productId }) {
                     )}
 
                     {/* Interactive Spec Cards (6 boxes) */}
-                    <div style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                      gap: '0.65rem',
-                      backgroundColor: '#f4f4f5',
-                      padding: '0.75rem',
-                      borderRadius: '6px',
-                      border: '1px solid #e4e4e7'
-                    }}>
+                    <div className="product-specs-grid">
                       {/* Box 1: Team / Club */}
                       <Link
                         href={`/collections/all?team=${encodeURIComponent(displayTeam)}`}

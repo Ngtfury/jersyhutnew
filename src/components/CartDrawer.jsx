@@ -54,23 +54,11 @@ export default function CartDrawer({ onCheckout }) {
           </button>
         </div>
 
-        {/* Free Shipping Progress */}
-        <div className="free-shipping-bar">
-          {amountNeededForFreeShipping === 0 ? (
-            <p style={{ fontWeight: 600, color: '#008a00' }}>
-              ✓ You have unlocked FREE Express Shipping!
-            </p>
-          ) : (
-            <p>
-              Add <strong>₹{amountNeededForFreeShipping}</strong> more to unlock <strong>FREE SHIPPING</strong>
-            </p>
-          )}
-          <div className="progress-track">
-            <div
-              className="progress-fill"
-              style={{ width: `${freeShippingProgress}%` }}
-            />
-          </div>
+        {/* Pan-India Delivery Info Banner */}
+        <div className="free-shipping-bar" style={{ padding: '0.65rem 1rem', background: '#f4f4f5' }}>
+          <p style={{ margin: 0, fontSize: '0.78rem', color: '#18181b', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem' }}>
+            <span>⚡ Express Dispatch & Pan-India Postal Delivery</span>
+          </p>
         </div>
 
         {/* Cart Items List */}

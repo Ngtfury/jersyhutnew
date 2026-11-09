@@ -20,6 +20,7 @@ export const viewport = {
   themeColor: '#000000',
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({ children }) {
@@ -47,7 +48,7 @@ export default function RootLayout({ children }) {
 
             {/* WhatsApp Floating Contact Button */}
             <a
-              href="https://wa.me/919876543210?text=Hi%20Matchday,%20I%20have%20a%20question%20about%20a%20jersey"
+              href="https://wa.me/919072748730?text=Hi%20Matchday,%20I%20have%20a%20question%20about%20a%20jersey"
               target="_blank"
               rel="noopener noreferrer"
               style={{

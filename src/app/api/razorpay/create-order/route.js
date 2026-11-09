@@ -28,7 +28,7 @@ function getRazorpayInstance() {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { items, customer, shippingAddress, totalAmount, subtotal, shippingFee, userId, is_simulated } = body;
+    const { items, customer, shippingAddress, totalAmount, subtotal, shippingFee, userId } = body;
 
     if (!items || items.length === 0) {
       return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
@@ -50,51 +50,7 @@ export async function POST(request) {
       user_id: userId || null
     };
 
-    // Mode 1: Simulated Test Order (skips external Razorpay API, generates instant test order)
-    if (is_simulated) {
-      const simulatedOrderId = `order_sim_${Date.now()}`;
-
-      if (dbClient) {
-        try {
-          const orderPayload = {
-            order_number: orderNumber,
-            customer_name: customer?.name || 'Matchday Test Customer',
-            customer_email: customer?.email || null,
-            customer_phone: customer?.phone || '',
-            shipping_address: resolvedAddress,
-            user_id: userId || null,
-            items: items || [],
-            subtotal: Number(subtotal || totalAmount),
-            shipping_fee: Number(shippingFee || 0),
-            total_amount: Number(totalAmount),
-            payment_method: 'RAZORPAY_TEST_SIMULATED',
-            payment_status: 'pending',
-            status: 'pending',
-            razorpay_order_id: simulatedOrderId,
-            created_at: new Date().toISOString()
-          };
-
-          const { error: insErr } = await dbClient.from('orders').insert(orderPayload);
-          if (insErr) {
-            console.error('⚠️ Supabase simulated order record insertion error:', insErr);
-          }
-        } catch (dbErr) {
-          console.warn('⚠️ Supabase simulated order record insertion notice:', dbErr?.message || dbErr);
-        }
-      }
-
-      return NextResponse.json({
-        success: true,
-        orderId: simulatedOrderId,
-        amount: amountInPaise,
-        currency: 'INR',
-        keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_simulated',
-        orderNumber,
-        is_simulated: true
-      });
-    }
-
-    // Mode 2: Live / Official Razorpay Gateway
+    // Official Razorpay Gateway Order Creation
     const razorpay = getRazorpayInstance();
 
     const razorpayOptions = {

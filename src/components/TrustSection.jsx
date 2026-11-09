@@ -5,8 +5,8 @@ export default function TrustSection() {
   const benefits = [
     {
       icon: <Truck size={20} strokeWidth={1.8} />,
-      title: "FREE SHIPPING",
-      desc: "For orders above ₹999",
+      title: "EXPRESS SHIPPING",
+      desc: "Pan-India delivery via Speed Post",
     },
     {
       icon: <RotateCcw size={20} strokeWidth={1.8} />,
