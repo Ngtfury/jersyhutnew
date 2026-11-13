@@ -312,10 +312,10 @@ export function buildOrderConfirmationHtml(order) {
                 Customer Support & Customization
               </div>
               <div style="font-size: 12px; color: #a1a1aa; margin-bottom: 14px; line-height: 1.4;">
-                Need help or wish to request custom name/number printing? Contact us on WhatsApp: <strong>+91 9072 748730</strong>
+                Need help or wish to request custom name/number printing? Contact us on WhatsApp: <strong>+91 9567484830</strong>
               </div>
-              <a href="https://wa.me/919072748730?text=Hi%20Matchday%20Team!%20Inquiry%20regarding%20Order%20${order_number}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #25D366; color: #ffffff; padding: 12px 24px; border-radius: 6px; font-weight: 800; font-size: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;">
-                Chat on WhatsApp Support (+91 9072 748730) &rarr;
+              <a href="https://wa.me/919567484830?text=Hi%20Matchday%20Team!%20Inquiry%20regarding%20Order%20${order_number}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #25D366; color: #ffffff; padding: 12px 24px; border-radius: 6px; font-weight: 800; font-size: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;">
+                Chat on WhatsApp Support (+91 9567484830) &rarr;
               </a>
             </td>
           </tr>
@@ -392,7 +392,7 @@ Total Amount: ₹${total_amount}
 DELIVERY DESTINATION:
 ${destinationText}
 
-WhatsApp Support: +91 90727 48730
+WhatsApp Support: +91 9567484830
 Matchday Official Store
 `;
 }
@@ -604,10 +604,10 @@ export function buildOrderShippedHtml(order, trackingInfo = {}) {
                 Need Delivery Support?
               </div>
               <div style="font-size: 12px; color: #a1a1aa; margin-bottom: 14px; line-height: 1.4;">
-                Our matchday team is available on WhatsApp for dispatch and courier inquiries: <strong>+91 9072 748730</strong>
+                Our matchday team is available on WhatsApp for dispatch and courier inquiries: <strong>+91 9567484830</strong>
               </div>
-              <a href="https://wa.me/919072748730?text=Hi%20Matchday%20Team!%20Tracking%20inquiry%20regarding%20Order%20${order_number}%20(AWB:%20${tracking_id})" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #25D366; color: #ffffff; padding: 12px 24px; border-radius: 6px; font-weight: 800; font-size: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;">
-                Chat on WhatsApp (+91 9072 748730) &rarr;
+              <a href="https://wa.me/919567484830?text=Hi%20Matchday%20Team!%20Tracking%20inquiry%20regarding%20Order%20${order_number}%20(AWB:%20${tracking_id})" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #25D366; color: #ffffff; padding: 12px 24px; border-radius: 6px; font-weight: 800; font-size: 12px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;">
+                Chat on WhatsApp (+91 9567484830) &rarr;
               </a>
             </td>
           </tr>
@@ -683,7 +683,7 @@ ${itemsList}
 DELIVERY DESTINATION:
 ${destinationText}
 ${shippingMethod ? `Shipping Method: ${shippingMethod}\n` : ''}
-WhatsApp Customer Support: +91 90727 48730
+WhatsApp Customer Support: +91 9567484830
 Matchday Official Store
 `;
 }

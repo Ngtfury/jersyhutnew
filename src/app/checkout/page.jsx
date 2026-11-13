@@ -335,7 +335,7 @@ export default function CheckoutPage() {
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
-                    placeholder="9072748730"
+                    placeholder="9567484830"
                     required
                     style={{ width: '100%', padding: '0.75rem 0.875rem', border: '1px solid #d4d4d8', borderRadius: '6px', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
                   />

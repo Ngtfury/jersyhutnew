@@ -4115,7 +4115,7 @@ export default function AdminPage() {
                     <label style={{ display: 'block', fontSize: '0.75rem', color: '#a1a1aa', marginBottom: '0.35rem' }}>Phone Number</label>
                     <input
                       type="text"
-                      placeholder="e.g. +91 98765 43210"
+                      placeholder="e.g. +91 9567484830"
                       value={vendorForm.phone}
                       onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })}
                       style={{ width: '100%', backgroundColor: '#09090b', border: '1px solid #27272a', borderRadius: '4px', padding: '0.625rem', color: '#fff', fontSize: '0.8125rem' }}
