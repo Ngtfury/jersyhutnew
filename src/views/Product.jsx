@@ -17,6 +17,8 @@ import {
   Ruler,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Share2,
   Check,
   Shield,
@@ -185,7 +187,7 @@ export default function Product({ productId }) {
   }
 
   return (
-    <main style={{ backgroundColor: '#ffffff', minHeight: '90vh', padding: '2.5rem 0 6rem' }}>
+    <main className="product-page-main" style={{ backgroundColor: '#ffffff', minHeight: '90vh' }}>
       <div className="container">
         {/* Breadcrumb */}
         <div style={{
@@ -214,48 +216,115 @@ export default function Product({ productId }) {
         {/* Product Detail Grid */}
         <div className="product-detail-grid">
           {/* LEFT: Image Gallery */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', minWidth: 0, maxWidth: '100%' }}>
             {/* Main Stage Image */}
-            <div style={{
-              position: 'relative',
-              width: '100%',
-              aspectRatio: '4 / 5',
-              backgroundColor: '#f7f7f7',
-              overflow: 'hidden'
-            }}>
+            <div className="product-stage-image-box">
               {product.badge && (
-                <span className="product-badge" style={{ top: 16, right: 16, fontSize: '0.7rem', padding: '0.3rem 0.8rem' }}>
+                <span className="product-badge" style={{ top: 14, right: 14, fontSize: '0.7rem', padding: '0.3rem 0.8rem' }}>
                   {product.badge}
                 </span>
               )}
               <img
                 src={product.images[selectedImageIndex] || product.images[0]}
                 alt={product.name}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  objectPosition: 'center',
-                  transition: 'transform 0.4s ease'
-                }}
+                className="product-stage-img"
               />
+
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() => setSelectedImageIndex(prev => (prev - 1 + product.images.length) % product.images.length)}
+                    style={{
+                      position: 'absolute',
+                      left: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(255, 255, 255, 0.88)',
+                      color: '#000',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                      zIndex: 6,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() => setSelectedImageIndex(prev => (prev + 1) % product.images.length)}
+                    style={{
+                      position: 'absolute',
+                      right: '10px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(255, 255, 255, 0.88)',
+                      color: '#000',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                      zIndex: 6,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                  <span style={{
+                    position: 'absolute',
+                    bottom: '12px',
+                    right: '12px',
+                    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                    color: '#fff',
+                    fontSize: '0.6875rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    padding: '0.25rem 0.6rem',
+                    borderRadius: '999px',
+                    zIndex: 6
+                  }}>
+                    {selectedImageIndex + 1} / {product.images.length}
+                  </span>
+                </>
+              )}
             </div>
 
             {/* Thumbnail switcher if multiple images */}
             {product.images.length > 1 && (
-              <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem' }}>
+              <div style={{
+                display: 'flex',
+                gap: '0.65rem',
+                overflowX: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                scrollSnapType: 'x mandatory',
+                paddingBottom: '0.4rem',
+                maxWidth: '100%'
+              }}>
                 {product.images.map((imgUrl, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setSelectedImageIndex(index)}
                     style={{
-                      width: '75px',
+                      flexShrink: 0,
+                      width: '68px',
                       aspectRatio: '4 / 5',
                       border: selectedImageIndex === index ? '2px solid #000' : '1px solid #e0e0e0',
                       padding: 0,
                       backgroundColor: '#f7f7f7',
                       cursor: 'pointer',
-                      overflow: 'hidden'
+                      overflow: 'hidden',
+                      scrollSnapAlign: 'start'
                     }}
                   >
                     <img
@@ -270,7 +339,7 @@ export default function Product({ productId }) {
           </div>
 
           {/* RIGHT: Product Details & Controls */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', minWidth: 0, maxWidth: '100%' }}>
             {/* Top Bar: Brand, Category, Share */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.75rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#666', fontWeight: 600 }}>
@@ -570,6 +639,8 @@ export default function Product({ productId }) {
                     letterSpacing: '0.04em',
                     textTransform: 'uppercase',
                     textDecoration: 'none',
+                    textAlign: 'center',
+                    whiteSpace: 'normal',
                     boxShadow: '0 2px 10px rgba(37, 211, 102, 0.25)',
                     transition: 'all 0.15s ease',
                     boxSizing: 'border-box'

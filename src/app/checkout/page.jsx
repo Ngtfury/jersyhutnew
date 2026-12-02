@@ -79,11 +79,6 @@ export default function CheckoutPage() {
   useEffect(() => {
     setMounted(true);
 
-    if (!authLoading && !user) {
-      router.push('/login?redirect=/checkout&notice=login_required');
-      return;
-    }
-
     if (user) {
       setForm(prev => ({
         ...prev,
@@ -94,9 +89,9 @@ export default function CheckoutPage() {
 
     // Dynamically inject Razorpay Checkout script
     loadRazorpayScript();
-  }, [user, authLoading, router]);
+  }, [user]);
 
-  if (!mounted || authLoading) {
+  if (!mounted) {
     return (
       <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Loader2 size={32} className="animate-spin" />
@@ -129,8 +124,13 @@ export default function CheckoutPage() {
     setErrorMsg('');
 
     // Form validations
-    if (!form.name.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim() || !form.pincode.trim()) {
-      setErrorMsg('Please complete all delivery fields before proceeding.');
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.address.trim() || !form.city.trim() || !form.pincode.trim()) {
+      setErrorMsg('Please complete all delivery fields including email before proceeding.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setErrorMsg('Please enter a valid email address for order confirmation & tracking.');
       return;
     }
 
@@ -342,7 +342,7 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#444', marginBottom: '0.4rem' }}>
-                    Email Address
+                    Email Address *
                   </label>
                   <input
                     type="email"
@@ -350,6 +350,7 @@ export default function CheckoutPage() {
                     value={form.email}
                     onChange={handleChange}
                     placeholder="name@email.com"
+                    required
                     style={{ width: '100%', padding: '0.75rem 0.875rem', border: '1px solid #d4d4d8', borderRadius: '6px', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>

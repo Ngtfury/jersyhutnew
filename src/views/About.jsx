@@ -30,7 +30,7 @@ export default function About() {
         {/* Two Column Section: Imagery + Heritage */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
           gap: 'clamp(2rem, 5vw, 4.5rem)',
           alignItems: 'center',
           marginBottom: '5rem'

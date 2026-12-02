@@ -414,26 +414,29 @@ export default function AdminPage() {
     setTimeout(() => setNotification(null), 4000);
   };
 
-  // Image Upload handler to Supabase Storage for Products
+  // Image Upload handler to Supabase Storage for Products (no image count limit)
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
     setUploadingImage(true);
-    const uploadedUrls = [];
-
-    for (const file of files) {
-      try {
+    const results = await Promise.allSettled(
+      files.map(async (file) => {
         if (isSupabaseConfigured) {
-          const publicUrl = await uploadProductImage(file, editingId || 'new');
-          uploadedUrls.push(publicUrl);
-        } else {
-          const localUrl = URL.createObjectURL(file);
-          uploadedUrls.push(localUrl);
+          return await uploadProductImage(file, editingId || 'new');
         }
-      } catch (err) {
-        console.error('Image upload failed:', err);
-        showToast(`Image upload failed: ${err.message}`, 'error');
+        return URL.createObjectURL(file);
+      })
+    );
+
+    const uploadedUrls = [];
+    let failedCount = 0;
+    for (const res of results) {
+      if (res.status === 'fulfilled' && res.value) {
+        uploadedUrls.push(res.value);
+      } else {
+        failedCount += 1;
+        console.error('Image upload failed:', res.reason);
       }
     }
 
@@ -443,6 +446,10 @@ export default function AdminPage() {
         images: [...prev.images, ...uploadedUrls]
       }));
       showToast(`Uploaded ${uploadedUrls.length} image(s) to Supabase Storage!`);
+    }
+
+    if (failedCount > 0) {
+      showToast(`${failedCount} image(s) failed to upload. Please retry.`, 'error');
     }
 
     setUploadingImage(false);
@@ -1013,20 +1020,22 @@ export default function AdminPage() {
 
     setUploadingHeroImg(true);
     try {
+      let nextImageUrl = '';
       if (isSupabaseConfigured) {
-        const publicUrl = await uploadBannerImage(file, 'hero');
-        setHeroBanner(prev => ({ ...prev, image_url: publicUrl }));
-        showToast('Hero banner image uploaded to Supabase Storage!');
+        nextImageUrl = await uploadBannerImage(file, 'hero');
       } else {
-        const localUrl = URL.createObjectURL(file);
-        setHeroBanner(prev => ({ ...prev, image_url: localUrl }));
-        showToast('Hero banner image loaded!');
+        nextImageUrl = URL.createObjectURL(file);
       }
+      const updatedBanner = { ...heroBanner, image_url: nextImageUrl };
+      setHeroBanner(updatedBanner);
+      await saveHeroBanner(updatedBanner);
+      showToast('Hero banner image uploaded and saved live!');
     } catch (err) {
       console.error('Hero upload error:', err);
       showToast(`Upload failed: ${err.message}`, 'error');
     } finally {
       setUploadingHeroImg(false);
+      if (heroFileInputRef.current) heroFileInputRef.current.value = '';
     }
   };
 
@@ -1053,28 +1062,22 @@ export default function AdminPage() {
     const cover = categoryCovers[idx];
 
     try {
-      if (isSupabaseConfigured) {
-        const publicUrl = await uploadBannerImage(file, cover.id);
-        setCategoryCovers(prev => {
-          const updated = [...prev];
-          updated[idx] = { ...updated[idx], image_url: publicUrl };
-          return updated;
-        });
-        showToast(`${cover.name} cover image uploaded to Supabase Storage!`);
-      } else {
-        const localUrl = URL.createObjectURL(file);
-        setCategoryCovers(prev => {
-          const updated = [...prev];
-          updated[idx] = { ...updated[idx], image_url: localUrl };
-          return updated;
-        });
-        showToast(`${cover.name} cover image updated!`);
-      }
+      const nextUrl = isSupabaseConfigured
+        ? await uploadBannerImage(file, cover.id)
+        : URL.createObjectURL(file);
+
+      const updatedCovers = categoryCovers.map((c, i) =>
+        i === idx ? { ...c, image_url: nextUrl } : c
+      );
+      setCategoryCovers(updatedCovers);
+      await saveCategoryCovers(updatedCovers);
+      showToast(`${cover.name} cover image uploaded and saved live!`);
     } catch (err) {
       console.error('Cover upload error:', err);
       showToast(`Upload failed: ${err.message}`, 'error');
     } finally {
       setUploadingCoverIdx(null);
+      if (e.target) e.target.value = '';
     }
   };
 
@@ -2298,7 +2301,7 @@ export default function AdminPage() {
               {/* Image Upload to Supabase Storage */}
               <div style={{ marginBottom: '2rem' }}>
                 <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 600, color: '#d4d4d8', marginBottom: '0.5rem' }}>
-                  Jersey Images (Supabase Storage)
+                  Jersey Images ({formData.images.length} added — Unlimited, Supabase Storage)
                 </label>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '0.75rem', marginBottom: '0.75rem' }}>

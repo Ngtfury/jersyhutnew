@@ -147,6 +147,49 @@ export async function POST(request) {
         console.error('⚠️ Supabase order record processing notice:', dbErr?.message || dbErr);
       }
 
+      // Save/create user account from checkout email after successful payment (no login required)
+      const checkoutEmail = (confirmedOrder?.customer_email || body.customer?.email || '').trim().toLowerCase();
+      if (checkoutEmail && serviceRoleKey && dbClient) {
+        try {
+          const customerName = (confirmedOrder?.customer_name || body.customer?.name || '').trim();
+          const customerPhone = (confirmedOrder?.customer_phone || body.customer?.phone || '').trim();
+          let resolvedUserId = confirmedOrder?.user_id || body.userId || null;
+
+          if (!resolvedUserId) {
+            const { data: createdUserData, error: createUserErr } = await dbClient.auth.admin.createUser({
+              email: checkoutEmail,
+              email_confirm: true,
+              user_metadata: {
+                full_name: customerName || undefined,
+                phone: customerPhone || undefined,
+                created_via: 'checkout'
+              }
+            });
+
+            if (!createUserErr && createdUserData?.user?.id) {
+              resolvedUserId = createdUserData.user.id;
+            } else if (createUserErr) {
+              // If user already exists, look up their ID so we can link the order
+              const { data: usersList } = await dbClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+              const existingUser = usersList?.users?.find(u => (u.email || '').toLowerCase() === checkoutEmail);
+              if (existingUser?.id) {
+                resolvedUserId = existingUser.id;
+              }
+            }
+
+            if (resolvedUserId && confirmedOrder?.id) {
+              await dbClient
+                .from('orders')
+                .update({ user_id: resolvedUserId })
+                .eq('id', confirmedOrder.id);
+              confirmedOrder.user_id = resolvedUserId;
+            }
+          }
+        } catch (userSaveErr) {
+          console.warn('⚠️ Auto-create checkout user notice:', userSaveErr?.message || userSaveErr);
+        }
+      }
+
       // Decrement stock for purchased items
       try {
         if (items && Array.isArray(items) && items.length > 0) {

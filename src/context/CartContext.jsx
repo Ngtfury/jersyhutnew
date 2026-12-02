@@ -17,22 +17,32 @@ export function CartProvider({ children }) {
   const [isMounted, setIsMounted] = useState(false);
   const activeUserIdRef = useRef(null);
 
-  // Sync cart when user logs in / logs out
+  // Sync cart when user logs in / logs out.
+  // Before login: cart lives only in local browser memory and resets on page refresh.
+  // After login: cart is persisted per user in localStorage.
   useEffect(() => {
     setIsMounted(true);
 
     if (authLoading) return;
 
     if (!user) {
-      // User is logged out -> cart displays empty
-      setCartItems([]);
-      activeUserIdRef.current = null;
+      // Clear any leftover guest storage so page refresh always starts fresh
+      try {
+        localStorage.removeItem('matchday_cart_guest');
+      } catch (e) {}
+
+      // If user just signed out, reset cart; if already guest on initial mount, keep empty
+      if (activeUserIdRef.current !== 'guest') {
+        activeUserIdRef.current = 'guest';
+        setCartItems([]);
+      }
       return;
     }
 
-    const currentUserId = user.id;
-    activeUserIdRef.current = currentUserId;
-    const storageKey = `matchday_cart_${currentUserId}`;
+    const previousPartition = activeUserIdRef.current;
+    const currentPartitionId = user.id;
+    activeUserIdRef.current = currentPartitionId;
+    const storageKey = `matchday_cart_${currentPartitionId}`;
 
     let initialItems = [];
     try {
@@ -42,6 +52,26 @@ export function CartProvider({ children }) {
       }
     } catch (e) {
       console.warn('Error reading user cart from storage:', e);
+    }
+
+    // Merge any in-memory guest cart items if user logged in during the current session
+    if (previousPartition === 'guest') {
+      setCartItems(prevGuestItems => {
+        const merged = [...initialItems];
+        prevGuestItems.forEach(g => {
+          if (!g?.product) return;
+          const existingIdx = merged.findIndex(
+            it => it.product?.id === g.product.id && it.size === (g.size || 'M')
+          );
+          if (existingIdx > -1) {
+            merged[existingIdx].quantity += (g.quantity || 1);
+          } else {
+            merged.push({ product: g.product, size: g.size || 'M', quantity: g.quantity || 1 });
+          }
+        });
+        return merged;
+      });
+      return;
     }
 
     // Check if there was a pending item from before login
@@ -65,7 +95,6 @@ export function CartProvider({ children }) {
             initialItems.push({ product: p, size: s, quantity: q });
           }
 
-          // Open cart drawer and notify user
           setTimeout(() => {
             setIsCartOpen(true);
             showToast(`Added ${p.name} (${s}) to your bag`);
@@ -79,16 +108,16 @@ export function CartProvider({ children }) {
     setCartItems(initialItems);
   }, [user, authLoading]);
 
-  // Persist cart to current user's localStorage partition
+  // Persist cart to localStorage ONLY when logged in; guest cart stays in browser memory only
   useEffect(() => {
-    if (!isMounted || !user || activeUserIdRef.current !== user.id) return;
+    if (!isMounted || authLoading || !user || activeUserIdRef.current !== user.id) return;
     try {
       const storageKey = `matchday_cart_${user.id}`;
       localStorage.setItem(storageKey, JSON.stringify(cartItems));
     } catch (e) {
       console.error('Failed to save user cart to localStorage', e);
     }
-  }, [cartItems, user, isMounted]);
+  }, [cartItems, user, authLoading, isMounted]);
 
   const showToast = (message) => {
     setToastMessage(message);
@@ -98,21 +127,9 @@ export function CartProvider({ children }) {
   };
 
   /**
-   * Adds an item to the bag.
-   * If the visitor is not logged in, redirects to /login to establish individual user cart.
+   * Adds an item to the bag (works for both guests and logged-in users).
    */
   const addToCart = (product, size = "M", quantity = 1) => {
-    if (!user) {
-      if (typeof window !== 'undefined') {
-        try {
-          sessionStorage.setItem('pending_cart_item', JSON.stringify({ product, size, quantity }));
-        } catch (e) {}
-        const currentPath = window.location.pathname + window.location.search;
-        router.push(`/login?redirect=${encodeURIComponent(currentPath)}&notice=login_required`);
-      }
-      return false;
-    }
-
     setCartItems(prev => {
       const existingIndex = prev.findIndex(
         item => item.product?.id === product.id && item.size === size
@@ -151,11 +168,10 @@ export function CartProvider({ children }) {
 
   const clearCart = () => {
     setCartItems([]);
-    if (user) {
-      try {
-        localStorage.removeItem(`matchday_cart_${user.id}`);
-      } catch (e) {}
-    }
+    try {
+      const storageKey = user ? `matchday_cart_${user.id}` : 'matchday_cart_guest';
+      localStorage.removeItem(storageKey);
+    } catch (e) {}
   };
 
   const totalCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);

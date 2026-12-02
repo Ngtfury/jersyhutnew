@@ -9,9 +9,20 @@ export default function Hero() {
   const [banner, setBanner] = useState(DEFAULT_HERO_BANNER);
 
   useEffect(() => {
-    getHeroBanner().then(data => {
-      if (data) setBanner(data);
-    }).catch(console.error);
+    const loadHero = () => {
+      getHeroBanner().then(data => {
+        if (data) setBanner(data);
+      }).catch(console.error);
+    };
+
+    loadHero();
+    window.addEventListener('jerseyhut_hero_updated', loadHero);
+    window.addEventListener('storage', loadHero);
+
+    return () => {
+      window.removeEventListener('jerseyhut_hero_updated', loadHero);
+      window.removeEventListener('storage', loadHero);
+    };
   }, []);
 
   return (

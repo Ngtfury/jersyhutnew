@@ -142,7 +142,8 @@ export async function uploadProductImage(file, productId = 'general') {
   }
 
   const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-  const filePath = `${productId}/${Date.now()}_${cleanFileName}`;
+  const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const filePath = `${productId}/${uniqueSuffix}_${cleanFileName}`;
 
   const { data, error } = await supabase.storage
     .from('products')
@@ -669,6 +670,39 @@ export async function uploadBannerImage(file, bannerKey = 'hero') {
 }
 
 export async function getHeroBanner() {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('site_banners')
+        .select('*')
+        .eq('id', 'hero')
+        .maybeSingle();
+
+      if (!error && data) {
+        const banner = {
+          id: data.id,
+          image_url: data.image_url || DEFAULT_HERO_BANNER.image_url,
+          brand_tag: data.tagline || DEFAULT_HERO_BANNER.brand_tag,
+          season_tag: data.meta?.season_tag || DEFAULT_HERO_BANNER.season_tag,
+          title: data.title || DEFAULT_HERO_BANNER.title,
+          subtitle: data.subtitle || DEFAULT_HERO_BANNER.subtitle,
+          explore_link: data.link_url || DEFAULT_HERO_BANNER.explore_link,
+          explore_text: data.meta?.explore_text || DEFAULT_HERO_BANNER.explore_text,
+          shop_link: data.meta?.shop_link || DEFAULT_HERO_BANNER.shop_link,
+          shop_text: data.meta?.shop_text || DEFAULT_HERO_BANNER.shop_text,
+        };
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('jerseyhut_hero_banner', JSON.stringify(banner));
+          } catch (e) {}
+        }
+        return banner;
+      }
+    } catch (err) {
+      console.warn('Could not fetch hero banner from Supabase:', err);
+    }
+  }
+
   if (typeof window !== 'undefined') {
     const cached = localStorage.getItem('jerseyhut_hero_banner');
     if (cached) {
@@ -676,73 +710,44 @@ export async function getHeroBanner() {
     }
   }
 
-  if (!supabase) return DEFAULT_HERO_BANNER;
-
-  try {
-    const { data, error } = await supabase
-      .from('site_banners')
-      .select('*')
-      .eq('id', 'hero')
-      .maybeSingle();
-
-    if (!error && data) {
-      const banner = {
-        id: data.id,
-        image_url: data.image_url || DEFAULT_HERO_BANNER.image_url,
-        brand_tag: data.tagline || DEFAULT_HERO_BANNER.brand_tag,
-        season_tag: data.meta?.season_tag || DEFAULT_HERO_BANNER.season_tag,
-        title: data.title || DEFAULT_HERO_BANNER.title,
-        subtitle: data.subtitle || DEFAULT_HERO_BANNER.subtitle,
-        explore_link: data.link_url || DEFAULT_HERO_BANNER.explore_link,
-        explore_text: data.meta?.explore_text || DEFAULT_HERO_BANNER.explore_text,
-        shop_link: data.meta?.shop_link || DEFAULT_HERO_BANNER.shop_link,
-        shop_text: data.meta?.shop_text || DEFAULT_HERO_BANNER.shop_text,
-      };
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('jerseyhut_hero_banner', JSON.stringify(banner));
-      }
-      return banner;
-    }
-  } catch (err) {
-    console.warn('Could not fetch hero banner from Supabase:', err);
-  }
-
   return DEFAULT_HERO_BANNER;
 }
 
 export async function saveHeroBanner(bannerData) {
   if (typeof window !== 'undefined') {
-    localStorage.setItem('jerseyhut_hero_banner', JSON.stringify(bannerData));
+    try {
+      localStorage.setItem('jerseyhut_hero_banner', JSON.stringify(bannerData));
+    } catch (e) {}
   }
 
-  if (!supabase) return bannerData;
+  if (supabase) {
+    const payload = {
+      id: 'hero',
+      title: bannerData.title,
+      subtitle: bannerData.subtitle,
+      tagline: bannerData.brand_tag,
+      image_url: bannerData.image_url,
+      link_url: bannerData.explore_link,
+      meta: {
+        season_tag: bannerData.season_tag,
+        explore_text: bannerData.explore_text,
+        shop_link: bannerData.shop_link,
+        shop_text: bannerData.shop_text,
+      },
+      updated_at: new Date().toISOString(),
+    };
 
-  const payload = {
-    id: 'hero',
-    title: bannerData.title,
-    subtitle: bannerData.subtitle,
-    tagline: bannerData.brand_tag,
-    image_url: bannerData.image_url,
-    link_url: bannerData.explore_link,
-    meta: {
-      season_tag: bannerData.season_tag,
-      explore_text: bannerData.explore_text,
-      shop_link: bannerData.shop_link,
-      shop_text: bannerData.shop_text,
-    },
-    updated_at: new Date().toISOString(),
-  };
-
-  try {
     const { error } = await supabase
       .from('site_banners')
-      .upsert(payload);
+      .upsert(payload, { onConflict: 'id' });
 
     if (error) {
-      console.warn('Notice: site_banners table may not be created yet in Supabase. Stored locally.', error.message);
+      throw new Error(error.message || 'Failed to save hero banner to Supabase');
     }
-  } catch (err) {
-    console.warn('Save hero banner error:', err);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('jerseyhut_hero_updated'));
   }
 
   return bannerData;
@@ -779,13 +784,44 @@ export async function getCategoryCovers() {
     };
   });
 
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('site_banners')
+        .select('*')
+        .like('id', 'cover_%');
+
+      if (!error && Array.isArray(data)) {
+        const merged = baseCovers.map(def => {
+          const found = data.find(d => d.id === def.id || d.id === `cover_${def.category_id?.replace(/-/g, '_')}`);
+          if (!found) return def;
+          return {
+            ...def,
+            image_url: found.image_url || def.image_url,
+            name: found.title || def.name,
+            description: found.description || def.description,
+            path: found.link_url || def.path,
+          };
+        });
+
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('jerseyhut_category_covers', JSON.stringify(merged));
+          } catch (e) {}
+        }
+        return merged;
+      }
+    } catch (err) {
+      console.warn('Could not fetch category covers from Supabase:', err);
+    }
+  }
+
   if (typeof window !== 'undefined') {
     const cached = localStorage.getItem('jerseyhut_category_covers');
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Merge dynamic baseCovers with any stored uploaded URLs
           return baseCovers.map(base => {
             const found = parsed.find(p => p.id === base.id || p.category_id === base.category_id);
             return found ? { ...base, ...found } : base;
@@ -795,65 +831,37 @@ export async function getCategoryCovers() {
     }
   }
 
-  if (!supabase) return baseCovers;
-
-  try {
-    const { data, error } = await supabase
-      .from('site_banners')
-      .select('*')
-      .like('id', 'cover_%');
-
-    if (!error && Array.isArray(data)) {
-      const merged = baseCovers.map(def => {
-        const found = data.find(d => d.id === def.id || d.id === `cover_${def.category_id?.replace(/-/g, '_')}`);
-        if (!found) return def;
-        return {
-          ...def,
-          image_url: found.image_url || def.image_url,
-          name: found.title || def.name,
-          description: found.description || def.description,
-          path: found.link_url || def.path,
-        };
-      });
-
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('jerseyhut_category_covers', JSON.stringify(merged));
-      }
-      return merged;
-    }
-  } catch (err) {
-    console.warn('Could not fetch category covers from Supabase:', err);
-  }
-
   return baseCovers;
 }
 
 export async function saveCategoryCovers(covers) {
   if (typeof window !== 'undefined') {
-    localStorage.setItem('jerseyhut_category_covers', JSON.stringify(covers));
+    try {
+      localStorage.setItem('jerseyhut_category_covers', JSON.stringify(covers));
+    } catch (e) {}
   }
 
-  if (!supabase) return covers;
+  if (supabase) {
+    const payloads = covers.map(c => ({
+      id: c.id,
+      title: c.name,
+      description: c.description,
+      image_url: c.image_url,
+      link_url: c.path,
+      updated_at: new Date().toISOString(),
+    }));
 
-  const payloads = covers.map(c => ({
-    id: c.id,
-    title: c.name,
-    description: c.description,
-    image_url: c.image_url,
-    link_url: c.path,
-    updated_at: new Date().toISOString(),
-  }));
-
-  try {
     const { error } = await supabase
       .from('site_banners')
-      .upsert(payloads);
+      .upsert(payloads, { onConflict: 'id' });
 
     if (error) {
-      console.warn('Notice: site_banners table may not be created yet in Supabase. Stored locally.', error.message);
+      throw new Error(error.message || 'Failed to save category covers to Supabase');
     }
-  } catch (err) {
-    console.warn('Save category covers error:', err);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('jerseyhut_categories_updated'));
   }
 
   return covers;
